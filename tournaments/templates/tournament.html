@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ t }}{% endblock %}
+{% block head %}{% if live %}<meta http-equiv="refresh" content="30">{% endif %}{% endblock %}
+{% block hero %}
+<div class="hero"><div class="hero-in">
+  <div>
+    <span class="pill s{{ t.status }}">{{ t.get_status_display }}</span>
+    <h1>{{ t }}</h1>
+    <p class="muted">{{ t.get_type_display }}, {{ t.get_best_of_display|lower }}. {{ entries|length }} player{{ entries|length|pluralize }}. Run by {{ t.owner }}.
+      {% if t.starts_at %}<br>{{ t.starts_at|date:"D, M j, Y, H:i" }}{% if t.location %}, {% endif %}{% elif t.location %}<br>{% endif %}{{ t.location }}</p>
+  </div>
+  {% if is_owner %}
+  <div class="row">
+    <a class="button quiet" href="{% url 'tournament_edit' t.pk %}">Edit</a>
+    {% if t.status == 1 %}<form method="post" action="{% url 'tournament_action' t.pk 'start' %}">{% csrf_token %}<button class="big">Start tournament</button></form>{% endif %}
+  </div>
+  {% endif %}
+</div></div>
+{% endblock %}
+{% block content %}
+{% if winners %}
+<div class="winner">{% include "_trophy.html" %}<div>{% if winners|length > 1 %}Shared win{% else %}Winner{% endif %}
+  <div class="row">{% for p in winners %}{% include "_player.html" with player=p size="md" %}{% endfor %}</div></div></div>
+{% endif %}
+{% if t.description %}<div class="about">{{ t.description|linebreaks }}</div>{% endif %}
+
+{% if standings %}
+<h2>Standings</h2>
+<div class="scroll panel"><table>
+  <thead><tr><th>#</th><th>Player</th><th>Points</th><th>Played</th><th>Won</th><th>Drawn</th><th>Lost</th><th>Game diff.</th></tr></thead>
+  <tbody>{% for r in standings %}
+    <tr{% if r.rank == 1 and r.played %} class="first"{% endif %}><td>{{ r.rank }}</td><td>{% include "_player.html" with player=r.player %}</td><td><b>{{ r.points }}</b></td>
+      <td>{{ r.played }}</td><td>{{ r.won }}</td><td>{{ r.drawn }}</td><td>{{ r.lost }}</td><td>{% if r.diff > 0 %}+{% endif %}{{ r.diff }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% endif %}
+
+{% if rounds %}
+<h2>{% if t.is_round_robin %}Matches{% else %}Bracket{% endif %}</h2>
+<div class="{% if t.is_round_robin %}schedule{% else %}bracket scroll{% endif %}">
+  {% for name, matches in rounds %}
+  <section>
+    <h3>{{ name }}</h3>
+    <div class="matches">{% for m in matches %}<div class="cell">{% include "_match.html" %}</div>{% endfor %}</div>
+  </section>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if t.status == 1 %}
+<div class="lobby">
+  <section>
+    <div id="entrants" data-players="{% for e in entries %}{{ e.player_id }} {% endfor %}">
+    <h2>Players, {{ entries|length }} of {{ t.max_players }}</h2>
+    <ol class="entries">
+      {% for e in entries %}
+      <li>{% include "_player.html" with player=e.player %}
+        {% if is_owner %}<form method="post" action="{% url 'tournament_action' t.pk 'remove' %}">{% csrf_token %}<input type="hidden" name="player" value="{{ e.player_id }}"><button class="quiet" aria-label="Remove {{ e.player }}">Remove</button></form>{% endif %}</li>
+      {% endfor %}
+    </ol>
+    {% if not entries %}<p class="empty">Nobody has joined yet.</p>{% endif %}
+    </div>
+    {% if is_owner %}
+    <form class="row" method="post" action="{% url 'tournament_action' t.pk 'add' %}">{% csrf_token %}
+      <input name="name" maxlength="40" list="known" placeholder="Player name" aria-label="Player name" autocomplete="off" required autofocus>
+      <datalist id="known">{% for p in suggestions %}<option value="{{ p }}">{% endfor %}</datalist>
+      <button>Add player</button>
+    </form>
+    {% if free_friends %}
+    <p class="muted">Add a friend</p>
+    <div class="row">{% for f in free_friends %}<form method="post" action="{% url 'tournament_action' t.pk 'add' %}">{% csrf_token %}<input type="hidden" name="name" value="{{ f }}"><button class="quiet small">+ {{ f }}</button></form>{% endfor %}</div>
+    {% endif %}
+    <form method="post" action="{% url 'tournament_action' t.pk 'shuffle' %}">{% csrf_token %}<button class="quiet">Shuffle order</button></form>
+    {% if not t.is_round_robin %}<p class="muted">The order is the seeding. Top seeds get the byes.</p>{% endif %}
+    {% endif %}
+    {% if joined %}<form method="post" action="{% url 'leave' t.pk %}">{% csrf_token %}<button class="quiet">Leave tournament</button></form>{% endif %}
+  </section>
+  {% if join_url %}
+  <section class="panel invite">
+    <h2>{% if is_owner %}Invite players{% else %}Join this tournament{% endif %}</h2>
+    <p>Join code <strong class="code">{{ t.join_code }}</strong></p>
+    {% if joined %}<p><span class="pill s1">You're in</span></p>
+    {% elif full %}<p class="muted">This tournament is full.</p>
+    {% elif user.is_authenticated %}<form method="post" action="{% url 'join' t.join_code %}">{% csrf_token %}<button class="{% if is_owner %}quiet{% else %}big{% endif %}">{% if is_owner %}Play in it myself{% else %}Join{% endif %}</button></form>
+    {% else %}<p><a class="button big" href="{% url 'signup' %}?next={% url 'join' t.join_code %}">Sign up to join</a></p>
+    <p>Have an account? <a href="{% url 'login' %}?next={% url 'join' t.join_code %}">Log in</a></p>{% endif %}
+    <div class="qr" role="img" aria-label="QR code for the join link">{{ qr }}</div>
+    <p class="muted">Enter the code on the home page, scan it, or open<br><a href="{{ join_url }}">{{ join_url }}</a></p>
+    {% if is_owner and not t.show_code %}<p class="muted">Only you can see this code.</p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if t.status == 1 and not static_demo %}<script src="{% static 'lobby.js' %}" defer></script>{% endif %}
+{% if is_owner %}
+<details>
+  <summary>Reset or delete</summary>
+  <div class="row">
+    {% if t.status != 1 %}<form method="post" action="{% url 'tournament_action' t.pk 'reset' %}">{% csrf_token %}<button class="danger">Erase results and go back to the lobby</button></form>{% endif %}
+    <form method="post" action="{% url 'tournament_action' t.pk 'delete' %}">{% csrf_token %}<button class="danger">Delete this tournament</button></form>
+  </div>
+</details>
+{% endif %}
+{% endblock %}

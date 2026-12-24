@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}{{ p }}{% endblock %}
+{% block hero %}
+<div class="hero"><div class="hero-in profile">
+  {% avatar p "xl" %}
+  <div>
+    <h1>{{ p }}</h1>
+    <p>{% if p.about_me %}{{ p.about_me }}<br>{% endif %}<span class="muted">{% if p.user_id %}Joined{% else %}Added{% endif %} {{ p.join_date|date:"F Y" }}</span></p>
+  </div>
+  {% if not static_demo %}
+  <div class="row">
+    {% if me == p %}<a class="button" href="{% url 'account' %}">Edit profile</a>
+    {% elif friendship.accepted %}<span class="pill s2">Friends</span>{% include "_friend_button.html" with other=p action="remove" label="Unfriend" style="quiet" %}
+    {% elif friendship and friendship.sender_id == p.pk %}{% include "_friend_button.html" with other=p action="add" label="Accept friend request" style="" %}{% include "_friend_button.html" with other=p action="remove" label="Decline" style="quiet" %}
+    {% elif friendship %}<span class="pill s1">Request sent</span>{% include "_friend_button.html" with other=p action="remove" label="Cancel request" style="quiet" %}
+    {% elif me and p.user_id %}{% include "_friend_button.html" with other=p action="add" label="Add friend" style="" %}{% endif %}
+  </div>
+  {% endif %}
+</div></div>
+{% endblock %}
+{% block content %}
+<dl class="stats">
+  <div><dt>Wins</dt><dd>{{ record.wins }}</dd></div>
+  <div><dt>Losses</dt><dd>{{ record.losses }}</dd></div>
+  <div><dt>Draws</dt><dd>{{ record.ties }}</dd></div>
+  <div><dt>Win rate</dt><dd>{{ record.wlratio }}%</dd></div>
+  <div><dt>Win streak</dt><dd>{{ record.winstreak }}</dd></div>
+  <div class="gold"><dt>Trophies</dt><dd>{{ trophies|length }}</dd></div>
+</dl>
+<div class="split">
+  <section>
+    <h2>Recent matches</h2>
+    {% if history %}
+    <p class="guide" aria-label="Last results, oldest first">{% for r in form_guide %}<span class="r{{ r }}" title="{{ r }}">{{ r|slice:":1" }}</span>{% endfor %}</p>
+    <ul class="list">{% for m in history %}
+      <li><span class="res r{{ m.result }}">{{ m.result }}</span><b>{{ m.score }}</b>
+        {% include "_player.html" with player=m.opponent %}
+        <a class="muted grow" href="{{ m.tournament.get_absolute_url }}">{{ m.tournament }}</a>
+        <span class="muted">{{ m.when|date:"M j" }}</span></li>
+    {% endfor %}</ul>
+    {% else %}<p class="empty">No finished matches yet.</p>{% endif %}
+  </section>
+  <aside>
+    {% if versus %}<h2>Against you</h2><p>You have won {{ versus.Win }}, drawn {{ versus.Draw }} and lost {{ versus.Loss }}.</p>{% endif %}
+    {% if trophies %}
+    <h2>Trophies</h2>
+    <ul class="list">{% for t in trophies %}<li class="champion">{% include "_trophy.html" %}<a class="grow" href="{{ t.get_absolute_url }}">{{ t }}</a></li>{% endfor %}</ul>
+    {% endif %}
+    {% if friends is not None %}
+    <h2>Friends</h2>
+    {% if friends %}<ul class="list">{% for f in friends %}<li>{% include "_player.html" with player=f %}</li>{% endfor %}</ul>
+    {% else %}<p class="empty">No friends yet.{% if me == p %} <a href="{% url 'friends' %}">Find some</a>{% endif %}</p>{% endif %}
+    {% endif %}
+    {% if entered %}
+    <h2>Tournaments</h2>
+    <ul class="list">{% for t in entered %}<li><a class="grow" href="{{ t.get_absolute_url }}">{{ t }}</a><span class="pill s{{ t.status }}">{{ t.get_status_display }}</span></li>{% endfor %}</ul>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}

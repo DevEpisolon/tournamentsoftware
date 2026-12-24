@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Friends{% endblock %}
+{% block content %}
+<div class="title">
+  <h1>Friends</h1>
+  <form class="row" role="search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Find people by name" aria-label="Find people by name">
+    <button>Find</button>
+  </form>
+</div>
+{% if query %}
+<h2>People matching “{{ query }}”</h2>
+{% if results %}<ul class="cards small">{% for p in results %}<li class="card person-card">{% include "_player.html" with player=p size="md" %}{% include "_friend_button.html" with other=p action="add" label="Add" style="" %}</li>{% endfor %}</ul>
+{% else %}<p class="empty">Nobody new with that name. Only people with an account show up here.</p>{% endif %}
+{% endif %}
+{% if received %}
+<h2>Requests for you</h2>
+<ul class="cards small">{% for r in received %}<li class="card person-card">{% include "_player.html" with player=r.sender size="md" %}{% include "_friend_button.html" with other=r.sender action="add" label="Accept" style="" %}{% include "_friend_button.html" with other=r.sender action="remove" label="Decline" style="quiet" %}</li>{% endfor %}</ul>
+{% endif %}
+<h2>Your friends</h2>
+{% if friends %}<ul class="cards small">{% for p in friends %}<li class="card person-card">{% include "_player.html" with player=p size="md" %}{% include "_friend_button.html" with other=p action="remove" label="Unfriend" style="quiet" %}</li>{% endfor %}</ul>
+{% else %}<p class="empty">No friends yet. Search for someone by name to send a request.</p>{% endif %}
+{% if sent %}
+<h2>Waiting for an answer</h2>
+<ul class="cards small">{% for r in sent %}<li class="card person-card">{% include "_player.html" with player=r.receiver size="md" %}{% include "_friend_button.html" with other=r.receiver action="remove" label="Cancel" style="quiet" %}</li>{% endfor %}</ul>
+{% endif %}
+{% endblock %}

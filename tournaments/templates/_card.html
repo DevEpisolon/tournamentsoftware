@@ -1,0 +1,12 @@
+{% load ui %}<li><a class="card" href="{{ t.get_absolute_url }}">
+  <span class="card-top"><span class="pill s{{ t.status }}">{{ t.get_status_display }}</span>{% if t.is_sample %}<span class="muted">Sample</span>{% endif %}</span>
+  <strong>{{ t.name }}</strong>
+  <span class="muted">{{ t.get_type_display }}, {{ t.get_best_of_display|lower }}</span>
+  {% if t.status == 2 %}
+  <span class="card-foot champion">{% include "_trophy.html" %}{% for p in t.winners %}{{ p }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+  {% elif t.status == 0 %}
+  <span class="card-foot"><progress value="{{ t.done_count }}" max="{{ t.match_count }}" aria-label="Matches played"></progress>{{ t.done_count }} of {{ t.match_count }} matches played</span>
+  {% else %}
+  <span class="card-foot"><progress value="{{ t.player_count }}" max="{{ t.max_players }}" aria-label="Places taken"></progress>{{ t.player_count }} of {{ t.max_players }} players{% if t.starts_at %}, {{ t.starts_at|date:"M j" }}{% endif %}</span>
+  {% endif %}
+</a></li>

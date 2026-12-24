@@ -1,0 +1,37 @@
+{% load static ui %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block head %}{% endblock %}
+  <title>{% block title %}Tournaments{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+<header>
+  <nav aria-label="Main">
+    <a class="brand" href="{% url 'home' %}">{% include "_trophy.html" %}Tournaments</a>
+    <a href="{% url 'players' %}">Players</a>
+    {% if static_demo %}
+      <span class="push"></span>
+      <span class="muted">Sample, view only</span>
+    {% elif user.is_authenticated %}
+      <a href="{% url 'friends' %}">Friends{% if request_count %} <span class="badge" aria-label="{{ request_count }} new">{{ request_count }}</span>{% endif %}</a>
+      <span class="push"></span>
+      <a class="button" href="{% url 'tournament_new' %}">New tournament</a>
+      {% if me %}<a class="person" href="{{ me.get_absolute_url }}">{% avatar me %}<span>{{ me }}</span></a>{% else %}<a href="{% url 'account' %}">{{ user.username }}</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="quiet">Log out</button></form>
+    {% else %}
+      <span class="push"></span>
+      <a href="{% url 'login' %}">Log in</a>
+      <a class="button" href="{% url 'signup' %}">Sign up</a>
+    {% endif %}
+  </nav>
+</header>
+{% block hero %}{% endblock %}
+<main>
+  {% for message in messages %}<p class="message {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

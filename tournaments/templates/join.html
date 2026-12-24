@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Join {{ t }}{% endblock %}
+{% block content %}
+<div class="sheet">
+  <h1>Join {{ t }}</h1>
+  <p>{{ t.get_type_display }}, {{ count }} of {{ t.max_players }} players so far.</p>
+  <div class="row">
+    <form method="post">{% csrf_token %}<button class="big">{% if user.is_authenticated %}Join tournament{% else %}Log in to join{% endif %}</button></form>
+    <a href="{{ t.get_absolute_url }}">View tournament</a>
+  </div>
+</div>
+{% endblock %}
