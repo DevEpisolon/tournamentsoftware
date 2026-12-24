@@ -210,3 +210,8 @@ dist-ssr
 # Docker
 Dockerfile
 docker-compose.yml
+
+# Tournament app: local database, generated key, built files
+db.sqlite3-*
+.secret_key*
+staticfiles/

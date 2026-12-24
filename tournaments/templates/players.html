@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% load ui %}
+{% block title %}Players{% endblock %}
+{% block content %}
+<div class="title">
+  <h1>Players</h1>
+  {% if not static_demo %}
+  <form class="row" role="search">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search players" aria-label="Search players">
+    <button class="quiet">Search</button>
+  </form>
+  {% endif %}
+</div>
+{% if page.object_list %}
+<ul class="cards small">
+  {% for p in page %}
+  <li><a class="card person-card" href="{{ p.get_absolute_url }}">{% avatar p "md" %}<span><strong>{{ p }}</strong><br><span class="muted">{{ p.tournament_count }} tournament{{ p.tournament_count|pluralize }}</span></span></a></li>
+  {% endfor %}
+</ul>
+{% else %}<p class="empty">No players found.</p>{% endif %}
+{% include "_pages.html" %}
+{% endblock %}

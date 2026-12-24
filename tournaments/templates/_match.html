@@ -1,0 +1,21 @@
+<article class="match{% if m.is_bye %} bye{% endif %}" id="match-{{ m.number }}">
+  <h4>{% if m.is_bye %}Bye{% else %}Match {{ m.number }}{% if m.is_finished and not m.winner %}, draw{% endif %}{% endif %}</h4>
+  {% if is_owner and not m.is_bye %}<form method="post">{% csrf_token %}<input type="hidden" name="score" value="{{ m.score }}">{% endif %}
+  {% for side in m.sides %}{% if side.player or not m.is_bye %}
+  <div class="side{% if side.won %} won{% endif %}">
+    {% if side.player %}{% include "_player.html" with player=side.player %}{% else %}<span class="muted">To be decided</span>{% endif %}
+    {% if side.won and not m.is_bye %}<span class="tag">Won</span>{% endif %}
+    {% if not m.is_bye %}<b>{{ side.wins }}</b>{% endif %}
+    {% if is_owner and m.is_playable %}
+    <button formaction="{% if side.slot == 1 %}{% url 'match_action' m.pk 'win1' %}{% else %}{% url 'match_action' m.pk 'win2' %}{% endif %}"
+      aria-label="{% if t.best_of == 1 %}{{ side.player }} won{% else %}Give {{ side.player }} a game{% endif %}">{% if t.best_of == 1 %}Won{% else %}+1{% endif %}</button>
+    {% endif %}
+  </div>
+  {% endif %}{% endfor %}
+  {% if is_owner and not m.is_bye %}
+    <div class="row">
+    {% if t.is_round_robin and m.is_playable and m.wins1 == m.wins2 %}<button class="quiet" formaction="{% url 'match_action' m.pk 'draw' %}">Draw</button>{% endif %}
+    {% if m.can_undo %}<button class="quiet" formaction="{% url 'match_action' m.pk 'undo' %}">Undo result</button>{% endif %}
+    </div>
+  </form>{% endif %}
+</article>

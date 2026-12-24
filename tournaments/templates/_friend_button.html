@@ -1,0 +1,1 @@
+<form method="post" action="{% url 'friend_action' other.pk action %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="{{ style }}"{% if style == "quiet" %} aria-label="{{ label }}: {{ other }}"{% endif %}>{{ label }}</button></form>
