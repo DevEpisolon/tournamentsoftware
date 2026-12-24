@@ -84,8 +84,8 @@ browser window.
 
 ### The sample
 
-The **Sample site** workflow puts view-only pages of the sample tournaments on GitHub Pages each
-time `main` changes. Turn it on once: set **Settings > Pages > Source** to **GitHub Actions**.
+Each time `main` changes, the **Sample site** workflow runs the tests and rebuilds view-only pages of
+the sample tournaments in the `gh-pages` branch, which GitHub Pages serves.
 
 To make the same pages yourself, run `python manage.py export_demo --out site`. It never reads your
 real database.
