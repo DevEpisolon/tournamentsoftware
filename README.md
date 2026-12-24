@@ -8,7 +8,7 @@ cloud account or Node.js to set up.
 
 **[See the sample](https://devepisolon.github.io/tournamentsoftware/)** (view only)
 
-![A single elimination bracket with 11 players, part way through](docs/bracket.png)
+![Walkthrough: host a tournament, join with the code, edit a profile, see the winner and stats](docs/walkthrough.gif)
 
 ## How it works
 
@@ -20,13 +20,31 @@ host can also add people by name.
 **2. Players join.** They sign up, then enter the code or click Join. New players appear in the
 lobby without a reload.
 
+![The tournament page a visitor sees, with the join code and a sign up button](docs/join.png)
+
 **3. The host starts it and scores the matches.** Winners move on by themselves.
+
+Single elimination:
+
+![A bracket with 11 players, part way through](docs/bracket.png)
+
+The winner gets a banner:
+
+![A finished tournament with the winner at the top](docs/winner.png)
+
+Round robin:
 
 ![Round robin standings and matches](docs/round-robin.png)
 
 **4. Stats are kept.** Each player's profile has their record, trophies and recent matches.
 
 ![A player profile with a picture, description and stats](docs/profile.png)
+
+**5. Players make it theirs.** They can add a picture and a description, and make friends.
+
+![Editing a profile picture and description](docs/edit-profile.png)
+
+![The friends page, with a request to accept](docs/friends.png)
 
 ## Features
 
